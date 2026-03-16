@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phrasal Verbs: AI, Album & Emergency</title>
+    <style>
+        :root {
+            --primary: #6366f1; /* Indigo */
+            --primary-hover: #4f46e5;
+            --bg: #e0e7ff;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --success: #10b981;
+            --error: #f43f5e;
+            --border: #c7d2fe;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 15px; line-height: 1.7; }
+        .container { max-width: 900px; margin: 0 auto; background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        
+        h1, h2, h3 { color: var(--primary); text-align: center; }
+        
+        /* Intro Screen */
+        #intro-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 60vh; }
+        #student-name { padding: 12px; font-size: 16px; width: 80%; max-width: 320px; border: 2px solid var(--border); border-radius: 8px; margin-bottom: 15px; text-align: center; outline: none;}
+        #student-name:focus { border-color: var(--primary); }
+        
+        button { background-color: var(--primary); color: white; border: none; padding: 10px 20px; font-size: 15px; border-radius: 8px; cursor: pointer; transition: 0.2s; font-weight: 600; }
+        button:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+        .submit-btn { display: block; width: 100%; margin-top: 25px; padding: 14px; font-size: 16px; }
+        
+        /* Tabs */
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 25px; border-bottom: 2px solid var(--border); padding-bottom: 15px; justify-content: center; }
+        .tab-btn { background-color: #f1f5f9; color: var(--text); padding: 10px 18px; border-radius: 8px; font-size: 14px; }
+        .tab-btn.active { background-color: var(--primary); color: white; }
+        
+        .tab-content { display: none; animation: fadeIn 0.4s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Steps */
+        .step-box { background: #f8fafc; border-left: 5px solid var(--primary); padding: 18px; margin-bottom: 20px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--border); }
+        .step-title { font-weight: bold; color: var(--primary); margin-bottom: 10px; font-size: 1.15em; text-transform: uppercase; letter-spacing: 0.5px;}
+        .highlight { font-weight: bold; color: var(--error); background: #ffe4e6; padding: 0 4px; border-radius: 4px;}
+        .highlight-en { font-weight: bold; color: var(--primary); background: #e0e7ff; padding: 0 4px; border-radius: 4px;}
+
+        /* Fill in the blank (Click to fill) */
+        .word-bank { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding: 20px; background: #eef2ff; border-radius: 8px; border: 2px dashed var(--primary);}
+        .word-btn { background: white; color: var(--primary); border: 2px solid var(--primary); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: 0.2s;}
+        .word-btn:hover { background: #c7d2fe; }
+        .word-btn.selected { background: var(--primary); color: white; transform: scale(1.08); box-shadow: 0 4px 6px rgba(0,0,0,0.1);}
+        .word-btn.used { display: none; }
+        
+        .blank-slot { display: inline-block; min-width: 100px; height: 32px; border-bottom: 2px dashed var(--primary); margin: 0 6px; text-align: center; cursor: pointer; color: var(--primary); font-weight: bold; vertical-align: bottom; background: #f1f5f9; border-radius: 4px 4px 0 0; padding: 0 8px; transition: 0.2s;}
+        .blank-slot:hover { background: #e2e8f0; }
+        .blank-slot.filled { border-bottom: 3px solid var(--success); background: #d1fae5; color: var(--success); }
+        .blank-slot.wrong { border-bottom: 3px solid var(--error); background: #fee2e2; color: var(--error); }
+
+        /* MCQs */
+        .mcq-question { margin-bottom: 20px; padding: 20px; background: #f8fafc; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+        .options { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+        .options label { padding: 12px; background: white; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: 0.2s; font-weight: 500;}
+        .options label:hover { background: #f8fafc; border-color: var(--primary);}
+        .options input { margin-right: 10px; transform: scale(1.2);}
+
+        /* Leaderboard & Mistakes */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);}
+        th, td { border: 1px solid var(--border); padding: 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600;}
+        tr:nth-child(even) { background-color: #f8fafc; }
+        
+        .mistake-box { background: #fff1f2; border-left: 5px solid var(--error); padding: 18px; margin-bottom: 15px; border-radius: 6px; }
+        .explanation { background: #ecfdf5; padding: 12px; margin-top: 12px; border-radius: 6px; border-left: 5px solid var(--success); font-size: 0.95em; }
+
+        @media (max-width: 600px) {
+            .tabs { flex-direction: column; }
+            .tab-btn { width: 100%; text-align: center; padding: 12px;}
+            .blank-slot { min-width: 80px; font-size: 14px;}
+            .word-btn { padding: 6px 12px; font-size: 14px;}
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="intro-screen">
+        <h1>🚀 Phrasal Verbs Series 3</h1>
+        <p>Nhập tên của bạn để hệ thống ghi danh lên bảng vàng nhé!</p>
+        <input type="text" id="student-name" placeholder="Ví dụ: Lê Văn C">
+        <button onclick="startGame()">Bắt đầu học ngay</button>
+    </div>
+
+    <div id="main-interface" style="display: none;">
+        <h3 id="welcome-text"></h3>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('tab1')">🤖 AI & Tech</button>
+            <button class="tab-btn" onclick="switchTab('tab2')">💿 New Album</button>
+            <button class="tab-btn" onclick="switchTab('tab3')">🚨 Emergency</button>
+            <button class="tab-btn" onclick="switchTab('tab4')">📝 Review (20 MCQs)</button>
+            <button class="tab-btn" onclick="switchTab('tab5')">🏆 Bảng Điểm</button>
+            <button class="tab-btn" onclick="switchTab('tab6')" id="btn-mistakes" style="display:none; background-color: var(--error); color: white;">🔍 Xem Lỗi Sai</button>
+        </div>
+
+        <div id="tab1" class="tab-content active">
+            <h2>Chủ đề 1: AI and Modern Technology</h2>
+            
+            <div class="step-box">
+                <div class="step-title">Bước 1: Đọc hiểu ý chính (Tiếng Việt)</div>
+                <p>Trí tuệ nhân tạo (AI) đang dần tiếp quản nhiều vai trò quan trọng trong đời sống hiện đại. Trong giáo dục, AI giúp học sinh hiểu ra các khái niệm khó bằng cách chỉ ra những điểm yếu và tìm ra lộ trình cá nhân hóa để tiếp thu kiến thức hiệu quả nhất. Nhờ đó, ngay cả những học sinh từng tụt lại cũng có thể nhanh chóng theo kịp tiến độ lớp học. Bên cạnh đó, xe thông minh tích hợp AI để quan sát vật cản và giải quyết các tình huống bất ngờ, giúp mang lại sự an toàn tối đa. Trước khi khởi hành, tài xế chỉ cần chuyển sang chế độ tự hành để xe tự động tăng tốc hoặc giảm tốc tùy theo điều kiện giao thông thực tế.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 2: Đoán nghĩa qua ngữ cảnh (Chêm tiếng Anh)</div>
+                <p>Trí tuệ nhân tạo (AI) đang dần <span class="highlight">take over</span> nhiều vai trò quan trọng trong đời sống hiện đại. Trong giáo dục, AI giúp học sinh <span class="highlight">figure out</span> các khái niệm khó bằng cách <span class="highlight">pointing out</span> những điểm yếu và <span class="highlight">working out</span> lộ trình cá nhân hóa để <span class="highlight">take in</span> kiến thức hiệu quả nhất. Nhờ đó, ngay cả những học sinh từng <span class="highlight">fall behind</span> cũng có thể nhanh chóng <span class="highlight">catch up with</span> tiến độ lớp học. Bên cạnh đó, xe thông minh tích hợp AI để <span class="highlight">look out for</span> vật cản và <span class="highlight">deal with</span> các tình huống bất ngờ, giúp <span class="highlight">bring about</span> sự an toàn tối đa. Trước khi <span class="highlight">set off</span>, tài xế chỉ cần <span class="highlight">switch to</span> chế độ tự hành để xe tự động <span class="highlight">speed up</span> hoặc <span class="highlight">ease off</span> tùy theo điều kiện giao thông thực tế.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 3: Đọc hoàn toàn bằng Tiếng Anh</div>
+                <p>Artificial Intelligence (AI) is gradually <span class="highlight-en">taking over</span> many important roles in modern life. In education, AI helps students <span class="highlight-en">figure out</span> difficult concepts by <span class="highlight-en">pointing out</span> weaknesses and <span class="highlight-en">working out</span> personalized pathways to <span class="highlight-en">take in</span> knowledge most effectively. Thanks to this, even students who used to <span class="highlight-en">fall behind</span> can quickly <span class="highlight-en">catch up with</span> the class progress. Besides, smart cars integrate AI to <span class="highlight-en">look out for</span> obstacles and <span class="highlight-en">deal with</span> unexpected situations, helping to <span class="highlight-en">bring about</span> maximum safety. Before <span class="highlight-en">setting off</span>, the driver just needs to <span class="highlight-en">switch to</span> autonomous mode for the car to automatically <span class="highlight-en">speed up</span> or <span class="highlight-en">ease off</span> depending on actual traffic conditions.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 4: Practice (Thực hành điền từ)</div>
+                <p><i>Hướng dẫn: Click chọn 1 từ ở khung xanh, sau đó Click vào ô trống tương ứng để điền. (Click lại vào ô trống nếu muốn hủy chọn).</i></p>
+                <div class="word-bank" id="bank1"></div>
+                <p style="line-height: 2.2;">Artificial Intelligence (AI) is gradually <span class="blank-slot" data-ans="taking over" data-group="1"></span> many important roles in modern life. In education, AI helps students <span class="blank-slot" data-ans="figure out" data-group="1"></span> difficult concepts by <span class="blank-slot" data-ans="pointing out" data-group="1"></span> weaknesses and <span class="blank-slot" data-ans="working out" data-group="1"></span> personalized pathways to <span class="blank-slot" data-ans="take in" data-group="1"></span> knowledge most effectively. Thanks to this, even students who used to <span class="blank-slot" data-ans="fall behind" data-group="1"></span> can quickly <span class="blank-slot" data-ans="catch up with" data-group="1"></span> the class progress. Besides, smart cars integrate AI to <span class="blank-slot" data-ans="look out for" data-group="1"></span> obstacles and <span class="blank-slot" data-ans="deal with" data-group="1"></span> unexpected situations, helping to <span class="blank-slot" data-ans="bring about" data-group="1"></span> maximum safety. Before <span class="blank-slot" data-ans="setting off" data-group="1"></span>, the driver just needs to <span class="blank-slot" data-ans="switch to" data-group="1"></span> autonomous mode for the car to automatically <span class="blank-slot" data-ans="speed up" data-group="1"></span> or <span class="blank-slot" data-ans="ease off" data-group="1"></span> depending on actual traffic conditions.</p>
+                <button onclick="checkPractice(1)" style="margin-top: 15px;">Kiểm tra đáp án</button>
+            </div>
+        </div>
+
+        <div id="tab2" class="tab-content">
+            <h2>Chủ đề 2: New Album (Album mới)</h2>
+            
+            <div class="step-box">
+                <div class="step-title">Bước 1: Đọc hiểu ý chính (Tiếng Việt)</div>
+                <p>Nhóm BlackPink vừa phát hành album mới GO; ngay khi vừa ra mắt, nó đã lập tức thành công nhanh chóng trên các bảng xếp hạng. Vé buổi diễn đã bán sạch vì các bài hát bắt đầu trở nên phổ biến mạnh mẽ. Người hâm mộ liên tục xem kỹ các ca khúc và chúng đã trở thành một hiện tượng trên mạng xã hội.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 2: Đoán nghĩa qua ngữ cảnh (Chêm tiếng Anh)</div>
+                <p>Nhóm BlackPink vừa <span class="highlight">brought out</span> album mới GO; ngay khi vừa <span class="highlight">come out</span>, nó đã lập tức <span class="highlight">took off</span> trên các bảng xếp hạng. Vé buổi diễn đã <span class="highlight">sold out</span> sạch sẽ vì các bài hát bắt đầu <span class="highlight">catch on</span> mạnh mẽ. Người hâm mộ liên tục <span class="highlight">go over</span> các ca khúc và chúng đã <span class="highlight">turn into</span> một hiện tượng trên mạng xã hội.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 3: Đọc hoàn toàn bằng Tiếng Anh</div>
+                <p>BlackPink has just <span class="highlight-en">brought out</span> their new album GO; as soon as it <span class="highlight-en">came out</span>, it immediately <span class="highlight-en">took off</span> on the charts. Concert tickets have <span class="highlight-en">sold out</span> completely because the songs started to <span class="highlight-en">catch on</span> strongly. Fans constantly <span class="highlight-en">go over</span> the tracks and they have <span class="highlight-en">turned into</span> a phenomenon on social media.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 4: Practice (Thực hành điền từ)</div>
+                <div class="word-bank" id="bank2"></div>
+                <p style="line-height: 2.2;">BlackPink has just <span class="blank-slot" data-ans="brought out" data-group="2"></span> their new album GO; as soon as it <span class="blank-slot" data-ans="came out" data-group="2"></span>, it immediately <span class="blank-slot" data-ans="took off" data-group="2"></span> on the charts. Concert tickets have <span class="blank-slot" data-ans="sold out" data-group="2"></span> completely because the songs started to <span class="blank-slot" data-ans="catch on" data-group="2"></span> strongly. Fans constantly <span class="blank-slot" data-ans="go over" data-group="2"></span> the tracks and they have <span class="blank-slot" data-ans="turned into" data-group="2"></span> a phenomenon on social media.</p>
+                <button onclick="checkPractice(2)" style="margin-top: 15px;">Kiểm tra đáp án</button>
+            </div>
+        </div>
+
+        <div id="tab3" class="tab-content">
+            <h2>Chủ đề 3: Emergency (Tình huống khẩn cấp)</h2>
+            
+            <div class="step-box">
+                <div class="step-title">Bước 1: Đọc hiểu ý chính (Tiếng Việt)</div>
+                <p>Một đám cháy bất ngờ bùng phát khiến mọi người phải cẩn thận quan sát lối thoát hiểm. Lực lượng cứu hỏa đã nhanh chóng có mặt để dập tắt ngọn lửa trước khi tòa nhà sụp đổ. Một vài người đã ngất xỉu vì khói, nhưng bác sĩ đã kịp thời làm cho họ tỉnh lại. Do sự cố, buổi lễ tối nay đã bị hủy bỏ hoàn toàn.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 2: Đoán nghĩa qua ngữ cảnh (Chêm tiếng Anh)</div>
+                <p>Một đám cháy bất ngờ <span class="highlight">broke out</span> khiến mọi người phải <span class="highlight">look out for</span> lối thoát hiểm. Lực lượng cứu hỏa đã nhanh chóng có mặt để <span class="highlight">put out</span> ngọn lửa trước khi tòa nhà <span class="highlight">fell down</span>. Một vài người đã <span class="highlight">passed out</span> vì khói, nhưng bác sĩ đã kịp thời <span class="highlight">brought them round</span>. Do sự cố, buổi lễ tối nay đã bị <span class="highlight">called off</span> hoàn toàn.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 3: Đọc hoàn toàn bằng Tiếng Anh</div>
+                <p>A fire suddenly <span class="highlight-en">broke out</span>, making everyone have to <span class="highlight-en">look out for</span> the emergency exit. The fire brigade quickly arrived to <span class="highlight-en">put out</span> the fire before the building <span class="highlight-en">fell down</span>. A few people <span class="highlight-en">passed out</span> because of the smoke, but doctors timely <span class="highlight-en">brought them round</span>. Due to the incident, tonight's ceremony was completely <span class="highlight-en">called off</span>.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 4: Practice (Thực hành điền từ)</div>
+                <div class="word-bank" id="bank3"></div>
+                <p style="line-height: 2.2;">A fire suddenly <span class="blank-slot" data-ans="broke out" data-group="3"></span>, making everyone have to <span class="blank-slot" data-ans="look out for" data-group="3"></span> the emergency exit. The fire brigade quickly arrived to <span class="blank-slot" data-ans="put out" data-group="3"></span> the fire before the building <span class="blank-slot" data-ans="fell down" data-group="3"></span>. A few people <span class="blank-slot" data-ans="passed out" data-group="3"></span> because of the smoke, but doctors timely <span class="blank-slot" data-ans="brought them round" data-group="3"></span>. Due to the incident, tonight's ceremony was completely <span class="blank-slot" data-ans="called off" data-group="3"></span>.</p>
+                <button onclick="checkPractice(3)" style="margin-top: 15px;">Kiểm tra đáp án</button>
+            </div>
+        </div>
+
+        <div id="tab4" class="tab-content">
+            <h2>📝 Bài Tập Tổng Hợp (20 Câu)</h2>
+            <p style="text-align:center; margin-bottom: 20px;">Làm bài test cẩn thận để ghi tên mình lên vị trí Top 1 nhé!</p>
+            <div id="mcq-container"></div>
+            <button class="submit-btn" onclick="submitMCQ()">Nộp Bài & Chấm Điểm</button>
+        </div>
+
+        <div id="tab5" class="tab-content">
+            <h2>🏆 Bảng Thành Tích Ôn Tập</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tên học sinh</th>
+                        <th>Điểm số</th>
+                        <th>Thời gian</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                </tbody>
+            </table>
+            <button onclick="clearLeaderboard()" style="margin-top: 20px; background: var(--error);">Xóa lịch sử thành tích</button>
+        </div>
+
+        <div id="tab6" class="tab-content">
+            <h2>🔍 Xem Lại Các Câu Sai</h2>
+            <p style="text-align: center;">Đọc kỹ giải thích bên dưới để rút kinh nghiệm nhé.</p>
+            <div id="mistakes-container"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let currentStudent = "";
+    let mistakes = []; 
+
+    // Từ vựng Practice
+    const practiceWords = {
+        1: ["taking over", "figure out", "pointing out", "working out", "take in", "fall behind", "catch up with", "look out for", "deal with", "bring about", "setting off", "switch to", "speed up", "ease off"],
+        2: ["brought out", "came out", "took off", "sold out", "catch on", "go over", "turned into"],
+        3: ["broke out", "look out for", "put out", "fell down", "passed out", "brought them round", "called off"]
+    };
+
+    // 20 Câu MCQs
+    const mcqData = [
+        { q: "1. The introduction of ChatGPT __________ a lot of changes in education.", opts: ["bring in", "bring off", "bring out", "brought about"], ans: 3, exp: "'Bring about' nghĩa là mang lại, gây ra (sự thay đổi, kết quả)." },
+        { q: "2. Artificial Intelligence is slowly __________ many jobs in the manufacturing sector.", opts: ["taking over", "setting off", "bringing out", "putting out"], ans: 0, exp: "'Take over' nghĩa là tiếp quản, thế chỗ, đảm nhận." },
+        { q: "3. I stared at the math problem for hours but I couldn't __________ the answer.", opts: ["call off", "figure out", "pass out", "ease off"], ans: 1, exp: "'Figure out' nghĩa là hiểu ra, tìm ra cách giải quyết vấn đề." },
+        { q: "4. The software is very useful because it will __________ any errors in your coding.", opts: ["point out", "bring round", "catch on", "fall down"], ans: 0, exp: "'Point out' nghĩa là chỉ ra, vạch ra (lỗi sai, sự thật)." },
+        { q: "5. We need to have a meeting to __________ a better strategy for the new project.", opts: ["work out", "take off", "switch to", "look out for"], ans: 0, exp: "'Work out' nghĩa là tìm ra giải pháp, lập ra kế hoạch." },
+        { q: "6. The professor spoke so fast that I couldn't __________ all the complex information.", opts: ["catch on", "take in", "sell out", "bring out"], ans: 1, exp: "'Take in' nghĩa là tiếp thu, hiểu được thông tin." },
+        { q: "7. If you miss too many classes, you will inevitably __________ the rest of the students.", opts: ["fall behind", "catch up with", "deal with", "set off"], ans: 0, exp: "'Fall behind' nghĩa là tụt lại phía sau." },
+        { q: "8. He had to study all weekend just to __________ his classmates after being sick.", opts: ["take over", "speed up", "catch up with", "go over"], ans: 2, exp: "'Catch up with' nghĩa là theo kịp, đuổi kịp (người khác, tiến độ)." },
+        { q: "9. When driving through the forest at night, you must __________ wild animals crossing the road.", opts: ["figure out", "look out for", "call off", "turn into"], ans: 1, exp: "'Look out for' nghĩa là cẩn thận, chú ý quan sát (để tránh rủi ro)." },
+        { q: "10. The government has formed a special committee to __________ the economic crisis.", opts: ["deal with", "pass out", "bring out", "ease off"], ans: 0, exp: "'Deal with' nghĩa là đối phó, giải quyết vấn đề." },
+        { q: "11. We need to __________ early tomorrow to avoid the morning rush hour traffic.", opts: ["set off", "take in", "sell out", "fall down"], ans: 0, exp: "'Set off' nghĩa là khởi hành, bắt đầu chuyến đi." },
+        { q: "12. The driver decided to __________ to overtake the slow truck in front of him.", opts: ["speed up", "ease off", "break out", "put out"], ans: 0, exp: "'Speed up' nghĩa là tăng tốc." },
+        { q: "13. I decided to __________ a new smartphone brand because my old phone was lagging.", opts: ["point out", "switch to", "bring round", "take over"], ans: 1, exp: "'Switch to' nghĩa là chuyển sang (dùng một thứ khác)." },
+        { q: "14. The popular band will __________ their highly anticipated single next Friday.", opts: ["bring out", "catch on", "pass out", "call off"], ans: 0, exp: "'Bring out' (sản phẩm, album) nghĩa là phát hành." },
+        { q: "15. Her singing career really __________ after she won the national reality show.", opts: ["took off", "broke out", "worked out", "fell down"], ans: 0, exp: "'Take off' (sự nghiệp, sản phẩm) nghĩa là cất cánh, thành công rực rỡ và nhanh chóng." },
+        { q: "16. The concert was so popular that tickets __________ within just ten minutes!", opts: ["sold out", "came out", "eased off", "brought about"], ans: 0, exp: "'Sell out' nghĩa là bán sạch, cháy vé." },
+        { q: "17. The new TikTok dance challenge is starting to __________ among teenagers.", opts: ["figure out", "catch on", "take in", "switch to"], ans: 1, exp: "'Catch on' nghĩa là trở nên thịnh hành, phổ biến." },
+        { q: "18. The outdoor festival had to be __________ completely due to the heavy storm.", opts: ["called off", "put out", "gone over", "pointed out"], ans: 0, exp: "'Call off' nghĩa là hủy bỏ (sự kiện, cuộc họp)." },
+        { q: "19. The firefighters risked their lives to __________ the massive fire in the warehouse.", opts: ["bring out", "put out", "take over", "break out"], ans: 1, exp: "'Put out' (lửa, thuốc lá) nghĩa là dập tắt." },
+        { q: "20. The air in the room was so thin that a woman almost __________, but a doctor brought her round.", opts: ["passed out", "turned into", "speeded up", "fell behind"], ans: 0, exp: "'Pass out' nghĩa là ngất xỉu, bất tỉnh." }
+    ];
+
+    function startGame() {
+        const nameInput = document.getElementById("student-name").value.trim();
+        if (!nameInput) { alert("Vui lòng nhập tên của bạn trước nhé!"); return; }
+        currentStudent = nameInput;
+        document.getElementById("intro-screen").style.display = "none";
+        document.getElementById("main-interface").style.display = "block";
+        document.getElementById("welcome-text").innerText = "Chào mừng, " + currentStudent + "!";
+        
+        initPracticeGame();
+        renderMCQs();
+        loadLeaderboard();
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    /* --- LOGIC ĐIỀN TỪ (CLICK TO FILL) --- */
+    let selectedWordBtn = null;
+
+    function initPracticeGame() {
+        for (let i = 1; i <= 3; i++) {
+            const bank = document.getElementById(`bank${i}`);
+            bank.innerHTML = '';
+            
+            let shuffledWords = practiceWords[i].sort(() => Math.random() - 0.5);
+            
+            shuffledWords.forEach((word) => {
+                let btn = document.createElement('div');
+                btn.className = 'word-btn';
+                btn.innerText = word;
+                btn.onclick = () => selectWord(btn);
+                bank.appendChild(btn);
+            });
+
+            document.querySelectorAll(`.blank-slot[data-group="${i}"]`).forEach(slot => {
+                slot.onclick = () => fillSlot(slot, i);
+            });
+        }
+    }
+
+    function selectWord(btn) {
+        if (selectedWordBtn) { selectedWordBtn.classList.remove('selected'); }
+        if (selectedWordBtn === btn) {
+            selectedWordBtn = null; 
+            return;
+        }
+        selectedWordBtn = btn;
+        btn.classList.add('selected');
+    }
+
+    function fillSlot(slot, groupIndex) {
+        if (slot.innerText !== "") {
+            let currentWord = slot.innerText;
+            document.querySelectorAll(`#bank${groupIndex} .word-btn`).forEach(btn => {
+                if (btn.innerText === currentWord) btn.classList.remove('used');
+            });
+            slot.innerText = "";
+            slot.classList.remove('filled', 'wrong');
+        }
+
+        if (selectedWordBtn) {
+            slot.innerText = selectedWordBtn.innerText;
+            selectedWordBtn.classList.add('used'); 
+            selectedWordBtn.classList.remove('selected');
+            selectedWordBtn = null;
+            slot.classList.remove('filled', 'wrong');
+        }
+    }
+
+    function checkPractice(groupIndex) {
+        let allCorrect = true;
+        document.querySelectorAll(`.blank-slot[data-group="${groupIndex}"]`).forEach(slot => {
+            if (slot.innerText === slot.getAttribute('data-ans')) {
+                slot.classList.add('filled');
+                slot.classList.remove('wrong');
+            } else {
+                slot.classList.add('wrong');
+                slot.classList.remove('filled');
+                allCorrect = false;
+            }
+        });
+
+        if (allCorrect) {
+            alert("Xuất sắc! Bạn đã điền chính xác 100% các từ của đoạn văn này.");
+        } else {
+            alert("Vẫn còn từ bị sai (màu đỏ). Hãy click vào từ sai để đưa nó về kho và chọn lại nhé!");
+        }
+    }
+
+    /* --- LOGIC TRẮC NGHIỆM (MCQs) --- */
+    function renderMCQs() {
+        const container = document.getElementById('mcq-container');
+        container.innerHTML = '';
+        mcqData.forEach((item, index) => {
+            let optionsHtml = item.opts.map((opt, oIndex) => 
+                `<label><input type="radio" name="mcq_q${index}" value="${oIndex}"> ${String.fromCharCode(65 + oIndex)}. ${opt}</label>`
+            ).join('');
+            
+            container.innerHTML += `
+                <div class="mcq-question" id="qbox_${index}">
+                    <div style="font-weight: bold; margin-bottom: 10px; color: var(--primary);">${item.q}</div>
+                    <div class="options">${optionsHtml}</div>
+                </div>
+            `;
+        });
+    }
+
+    function submitMCQ() {
+        let score = 0;
+        let total = mcqData.length;
+        mistakes = []; 
+
+        for (let index = 0; index < total; index++) {
+            let selected = document.querySelector(`input[name="mcq_q${index}"]:checked`);
+            
+            if (!selected) {
+                alert(`Khoan đã, bạn chưa làm câu số ${index + 1} kìa!`);
+                document.getElementById(`qbox_${index}`).scrollIntoView({behavior: "smooth", block: "center"});
+                return;
+            }
+
+            let userAnsIdx = parseInt(selected.value);
+            if (userAnsIdx === mcqData[index].ans) {
+                score++;
+            } else {
+                mistakes.push({
+                    q: mcqData[index].q,
+                    userAns: mcqData[index].opts[userAnsIdx],
+                    correctAns: mcqData[index].opts[mcqData[index].ans],
+                    exp: mcqData[index].exp
+                });
+            }
+        }
+
+        alert(`Chúc mừng! Bạn đạt được: ${score}/${total} điểm.`);
+        saveToLeaderboard(score, total);
+        
+        const btnMistakes = document.getElementById('btn-mistakes');
+        if(mistakes.length > 0) {
+            btnMistakes.style.display = "inline-block";
+            renderMistakes();
+            switchTab('tab6'); 
+        } else {
+            btnMistakes.style.display = "none";
+            switchTab('tab5'); 
+        }
+    }
+
+    /* --- LEADERBOARD & MISTAKES --- */
+    function saveToLeaderboard(score, total) {
+        // Sử dụng Key LocalStorage khác để không đè lên Set 1 và Set 2
+        let board = JSON.parse(localStorage.getItem('phrasalBoard_Set3')) || [];
+        let date = new Date();
+        let dateStr = `${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()} ${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}`;
+        
+        board.push({ name: currentStudent, score: score, total: total, time: dateStr });
+        board.sort((a, b) => b.score - a.score);
+        localStorage.setItem('phrasalBoard_Set3', JSON.stringify(board));
+        loadLeaderboard();
+    }
+
+    function loadLeaderboard() {
+        let board = JSON.parse(localStorage.getItem('phrasalBoard_Set3')) || [];
+        let tbody = document.getElementById('leaderboard-body');
+        tbody.innerHTML = '';
+
+        if(board.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: #64748b;">Chưa có dữ liệu. Trở thành người đầu tiên nào!</td></tr>';
+            return;
+        }
+
+        board.forEach((entry) => {
+            let row = `<tr>
+                <td style="font-weight: 500;">${entry.name}</td>
+                <td style="color: var(--success); font-weight: bold;">${entry.score}/${entry.total}</td>
+                <td style="font-size: 0.9em; color: #64748b;">${entry.time}</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    function clearLeaderboard() {
+        if(confirm("Bạn có chắc chắn muốn xóa toàn bộ bảng điểm của chủ đề này không?")) {
+            localStorage.removeItem('phrasalBoard_Set3');
+            loadLeaderboard();
+        }
+    }
+
+    function renderMistakes() {
+        const container = document.getElementById('mistakes-container');
+        container.innerHTML = '';
+        mistakes.forEach(item => {
+            container.innerHTML += `
+                <div class="mistake-box">
+                    <div style="font-weight: bold; color: var(--primary);">Câu hỏi: ${item.q}</div>
+                    <div style="color: var(--error); margin-top:8px;">❌ Bạn chọn: <b>${item.userAns}</b></div>
+                    <div style="color: var(--success); margin-top:4px;">✅ Đáp án đúng: <b>${item.correctAns}</b></div>
+                    <div class="explanation">💡 <b>Giải thích:</b> ${item.exp}</div>
+                </div>
+            `;
+        });
+    }
+</script>
+</body>
+</html>
